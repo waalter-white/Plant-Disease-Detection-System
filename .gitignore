@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment secrets
+.env
+.env.*
+
+# Datasets and trained models
+dataset/
+*.h5
+*.keras
+
+# User uploads
+uploads/*
+!uploads/.gitkeep
+
+# System files
+.DS_Store
+
+# Logs
+*.log
