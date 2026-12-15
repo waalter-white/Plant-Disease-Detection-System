@@ -1,18 +1,22 @@
+# Dependencies
+node_modules/
 
-# Python virtual environments
-venv/
-.venv/
+# Build output
+dist/
+.output/
 
-# Python cache files
-__pycache__/
-*.py[cod]
+# TanStack generated files
+.tanstack/
 
-# Secret configuration
+# Environment variables
 .env
 .env.*
 
-# Uploaded user images
-uploads/
+# Editor files
+.vscode/
 
-# Local instance files
-instance/
+# Operating system files
+.DS_Store
+
+# Logs
+npm-debug.log*
