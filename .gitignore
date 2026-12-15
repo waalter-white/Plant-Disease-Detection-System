@@ -1,0 +1,10 @@
+cat > .gitignore <<'EOF'
+node_modules/
+.tanstack/
+.output/
+dist/
+.env
+.env.*
+.DS_Store
+.vscode/
+EOF
