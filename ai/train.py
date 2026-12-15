@@ -5,34 +5,47 @@ from pathlib import Path
 import tensorflow as tf
 
 from ai.model import build_model
+from ai.visualize import plot_training_history
 
-
-# Project paths
-BASE_DIR = Path(__file__).resolve().parent
-DATASET_DIR = BASE_DIR / "dataset"
-
-TRAIN_DIR = DATASET_DIR / "train"
-VALIDATION_DIR = DATASET_DIR / "validation"
-
-MODEL_DIR = BASE_DIR / "models"
-MODEL_PATH = MODEL_DIR / "plant_disease_model.keras"
-
-CLASS_NAMES_PATH = BASE_DIR / "class_names.json"
-
-
-# Training configuration
-IMAGE_SIZE = (224, 224)
-BATCH_SIZE = 32
-EPOCHS = 10
-SEED = 42
+from ai.config import (
+    TRAIN_DIR,
+    VALIDATION_DIR,
+    MODEL_DIR,
+    MODEL_PATH,
+    CLASS_NAMES_PATH,
+    IMAGE_SIZE,
+    BATCH_SIZE,
+    EPOCHS,
+    RANDOM_SEED
+)
 
 
 def load_datasets():
-    """Load training and validation images."""
+    """Load training and validation datasets."""
 
     if not TRAIN_DIR.exists() or not VALIDATION_DIR.exists():
         raise FileNotFoundError(
             "Training or validation dataset folder is missing."
+        )
+
+    class_names = sorted(
+        folder.name
+        for folder in TRAIN_DIR.iterdir()
+        if folder.is_dir()
+    )
+
+    validation_classes = sorted(
+        folder.name
+        for folder in VALIDATION_DIR.iterdir()
+        if folder.is_dir()
+    )
+
+    if not class_names:
+        raise ValueError("No training classes found.")
+
+    if class_names != validation_classes:
+        raise ValueError(
+            "Training and validation classes do not match."
         )
 
     train_data = tf.keras.utils.image_dataset_from_directory(
@@ -40,7 +53,8 @@ def load_datasets():
         image_size=IMAGE_SIZE,
         batch_size=BATCH_SIZE,
         label_mode="categorical",
-        seed=SEED
+        class_names=class_names,
+        seed=RANDOM_SEED
     )
 
     validation_data = tf.keras.utils.image_dataset_from_directory(
@@ -48,18 +62,13 @@ def load_datasets():
         image_size=IMAGE_SIZE,
         batch_size=BATCH_SIZE,
         label_mode="categorical",
+        class_names=class_names,
         shuffle=False
     )
 
-    class_names = train_data.class_names
-
-    if class_names != validation_data.class_names:
-        raise ValueError(
-            "Training and validation class folders do not match."
-        )
-
-    # MobileNetV2 preprocessing
-    preprocess = tf.keras.applications.mobilenet_v2.preprocess_input
+    preprocess = (
+        tf.keras.applications.mobilenet_v2.preprocess_input
+    )
 
     train_data = train_data.map(
         lambda images, labels: (preprocess(images), labels)
@@ -69,7 +78,6 @@ def load_datasets():
         lambda images, labels: (preprocess(images), labels)
     )
 
-    # Improve input pipeline performance
     autotune = tf.data.AUTOTUNE
 
     train_data = train_data.prefetch(autotune)
@@ -81,7 +89,7 @@ def load_datasets():
 def train():
     """Train and save the plant disease model."""
 
-    print("Loading dataset...")
+    print("Loading datasets...")
 
     train_data, validation_data, class_names = load_datasets()
 
@@ -89,7 +97,6 @@ def train():
 
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
-    # Save class labels
     with open(CLASS_NAMES_PATH, "w") as file:
         json.dump(class_names, file, indent=4)
 
@@ -97,7 +104,6 @@ def train():
 
     model = build_model(num_classes=len(class_names))
 
-    # Save the best model during training
     callbacks = [
         tf.keras.callbacks.ModelCheckpoint(
             filepath=str(MODEL_PATH),
@@ -121,7 +127,8 @@ def train():
         callbacks=callbacks
     )
 
-    # Save final model
+    plot_training_history(history)
+
     model.save(MODEL_PATH)
 
     print("Training completed!")

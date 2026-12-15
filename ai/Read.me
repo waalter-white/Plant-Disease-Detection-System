@@ -1,0 +1,91 @@
+
+# AI Module - Plant Disease Detection System
+
+## Overview
+
+This module handles the Artificial Intelligence and Deep Learning functionality of the Plant Disease Detection and Treatment Recommendation System.
+
+The project uses MobileNetV2 transfer learning to classify plant images and identify possible diseases.
+
+## Technologies Used
+
+- Python
+- TensorFlow
+- Keras
+- MobileNetV2
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+
+## Module Structure
+
+| File | Responsibility |
+|---|---|
+| preprocessing.py | Image loading and preprocessing |
+| model.py | MobileNetV2 model architecture |
+| train.py | Model training |
+| evaluate.py | Model performance evaluation |
+| predict.py | Plant disease prediction |
+| treatments.py | Treatment recommendation logic |
+
+## Dataset Structure
+
+The dataset will be organized into training, validation and testing folders.
+
+```text
+ai/
+├── dataset/
+│   ├── train/
+│   ├── validation/
+│   └── test/
+├── models/
+├── results/
+├── preprocessing.py
+├── model.py
+├── train.py
+├── evaluate.py
+├── predict.py
+└── treatments.py
+```
+
+Plant categories and disease classes will be finalized during dataset preparation.
+
+## Model Architecture
+
+The project uses MobileNetV2 with transfer learning.
+
+The model includes:
+
+1. Pretrained MobileNetV2 base.
+2. Global Average Pooling layer.
+3. Dropout layer.
+4. Softmax classification output.
+
+## Workflow
+
+1. Collect and organize plant images.
+2. Preprocess images.
+3. Build the MobileNetV2 model.
+4. Train the model.
+5. Evaluate model performance.
+6. Predict diseases from new plant images.
+7. Provide treatment recommendations.
+
+## Current Development Status
+
+- [x] AI module structure created.
+- [x] Image preprocessing module.
+- [x] Model architecture module.
+- [x] Training module.
+- [x] Evaluation module.
+- [x] Prediction module.
+- [ ] Dataset collection.
+- [ ] Model training.
+- [ ] Model evaluation with actual data.
+- [ ] Treatment recommendations.
+- [ ] Backend integration.
+
+## Developer
+
+AI and Deep Learning Module
